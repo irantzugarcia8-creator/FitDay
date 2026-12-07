@@ -1,0 +1,28 @@
+FITDAY — paquete instalable como aplicación web (PWA)
+
+CONTENIDO
+- index.html: aplicación FITDAY.
+- manifest.json: configuración para instalarla en la pantalla de inicio.
+- sw.js: caché y soporte básico sin conexión.
+- icon-192.png e icon-512.png: iconos de la aplicación.
+
+IMPORTANTE
+Para instalarla en un iPhone, los archivos deben estar publicados en una dirección HTTPS.
+No basta con abrir el HTML desde Archivos: Safari necesita que la aplicación esté alojada en HTTPS.
+
+INSTALACIÓN EN IPHONE
+1. Publica el contenido de esta carpeta en un alojamiento HTTPS (por ejemplo, GitHub Pages o Netlify).
+2. Abre la dirección HTTPS en Safari.
+3. Pulsa Compartir.
+4. Selecciona «Añadir a pantalla de inicio».
+5. Confirma «Añadir».
+
+DATOS Y PRIVACIDAD
+Esta versión guarda los registros en el almacenamiento local del navegador/dispositivo.
+No sincroniza todavía con iCloud ni Apple Salud, y no transfiere automáticamente los datos entre dispositivos.
+Haz copias de seguridad desde la sección Progreso.
+
+LIMITACIONES ACTUALES
+- Los pasos se introducen manualmente.
+- No hay lectura directa de Apple Salud desde esta PWA.
+- No hay notificaciones push configuradas.

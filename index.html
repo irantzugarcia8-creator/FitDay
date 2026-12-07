@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FITDAY">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>FITDAY</title>
+<style>
+:root{--bg:#f7f7f2;--paper:#fff;--ink:#28332c;--muted:#7a857c;--sage:#dfe9df;--sage2:#eef3ec;--green:#59745e;--beige:#eee7dc;--line:#e7e9e2;--gold:#c59b45;--shadow:0 8px 28px #2633260c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:auto}
+.brand{font-size:25px;letter-spacing:3px;font-weight:800}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:0 15px}.screen{display:none}.screen.active{display:block}
+h2{font-size:21px;margin:12px 0 5px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px;margin:11px 0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,#e7eee5,#f2eee5);border:0;padding:19px}.hero h2{margin:0 0 5px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{font-size:21px;display:block;margin-top:4px}
+button,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 14px;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:var(--sage2);color:var(--green);border:1px solid #dce6dc}
+button.ghost{background:transparent;color:var(--green);padding:7px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 3px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);padding:7px 4px;flex:1;max-width:100px;font-size:10px;font-weight:600}
+nav button.active{background:var(--sage2);color:var(--green)}nav span{display:block;font-size:19px;margin-bottom:3px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 4px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px;color:var(--ink);font:inherit}
+textarea{min-height:65px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.formgrid .full{grid-column:1/-1}
+.listitem{padding:11px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.pill{display:inline-block;background:var(--sage2);color:var(--green);padding:5px 9px;border-radius:99px;font-size:11px}
+.progress{height:8px;border-radius:10px;background:#edf0e9;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:#78927a;border-radius:10px}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.medal{text-align:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 5px}.medal .emoji{font-size:29px}.medal.lock{opacity:.42;filter:grayscale(1)}
+canvas{width:100%;height:180px;display:block}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#28332c;color:white;padding:10px 15px;border-radius:99px;display:none;z-index:10;font-size:13px}
+@media(min-width:650px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">FITDAY</div><div class="sub">Tu entrenamiento. Tu progreso. Tu ritmo.</div></div><div class="pill" id="todayLabel"></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="card hero"><div class="small">TU DÍA, A TU MANERA</div><h2 id="greeting">Hoy cuenta 💚</h2><div class="muted">Pequeños pasos, grandes cambios.</div></div>
+ <div class="grid three">
+  <div class="stat"><span class="small">Pasos de hoy</span><b id="stepsVal">0</b><div class="small">Objetivo 10.000</div><div class="progress"><i id="stepsBar" style="width:0%"></i></div></div>
+  <div class="stat"><span class="small">Peso actual</span><b id="weightVal">—</b><div class="small">kg · editable en progreso</div></div>
+  <div class="stat"><span class="small">Medallas</span><b id="medalVal">0 🏅</b><div class="small">Logros desbloqueados</div></div>
+ </div>
+ <div class="card"><div class="row"><h3>Checklist de hoy</h3><span class="small" id="checkCount">0/5</span></div>
+  <div id="checklist"></div>
+ </div>
+ <div class="card"><div class="row"><h3>Tu objetivo activo</h3><span class="pill">En marcha</span></div><div id="goalPreview" class="muted">Añade tu primer objetivo en Progreso.</div></div>
+ <div class="card"><h3>Accesos rápidos</h3><div class="grid"><button onclick="show('gym')">＋ Registrar gym</button><button class="secondary" onclick="show('cardio')">＋ Registrar cardio</button><button class="secondary" onclick="show('food')">＋ Registrar comida</button><button class="secondary" onclick="show('health')">＋ Registrar molestia</button></div></div>
+</section>
+<section id="gym" class="screen">
+ <h2>Gimnasio 💪</h2><p class="muted">Registra series, repeticiones y peso para ver cómo progresas.</p>
+ <div class="card"><h3>Nueva serie / ejercicio</h3><div class="formgrid">
+ <div class="full"><label>Ejercicio</label><input id="exName" placeholder="Ej. Sentadilla, press banca..."></div>
+ <div><label>Fecha</label><input id="exDate" type="date"></div><div><label>Serie</label><input id="exSet" type="number" min="1" value="1"></div>
+ <div><label>Peso (kg)</label><input id="exWeight" type="number" min="0" step=".5" placeholder="0"></div><div><label>Repeticiones</label><input id="exReps" type="number" min="0" placeholder="0"></div>
+ </div><label>Notas</label><input id="exNotes" placeholder="Sensaciones, descanso..."><button style="margin-top:12px;width:100%" onclick="addGym()">Guardar registro</button></div>
+ <div class="card"><h3>Historial de fuerza</h3><div id="gymHistory" class="muted">Todavía no hay registros.</div></div>
+</section>
+<section id="cardio" class="screen">
+ <h2>Carrera y natación 🏃‍♀️🏊‍♀️</h2><p class="muted">Guarda tus sesiones y compara marcas.</p>
+ <div class="card"><div class="formgrid">
+ <div><label>Actividad</label><select id="cType"><option>Carrera</option><option>Natación</option><option>Course Navette</option></select></div><div><label>Fecha</label><input id="cDate" type="date"></div>
+ <div><label>Distancia (km)</label><input id="cDistance" type="number" step=".01" placeholder="Ej. 5"></div><div><label>Tiempo (min)</label><input id="cTime" type="number" step=".1" placeholder="Ej. 32"></div>
+ <div><label>Ritmo / tiempo 100 m</label><input id="cPace" placeholder="Ej. 6:20 / 1:45"></div><div><label>Pasos del día</label><input id="cSteps" type="number" placeholder="Ej. 8500"></div>
+ <div class="full"><label>Notas</label><textarea id="cNotes" placeholder="Cinta, sensaciones, largos, nivel Navette..."></textarea></div>
+ </div><button style="width:100%;margin-top:12px" onclick="addCardio()">Guardar sesión</button></div>
+ <div class="card"><h3>Historial de cardio</h3><div id="cardioHistory" class="muted">Todavía no hay sesiones.</div></div>
+</section>
+<section id="food" class="screen">
+ <h2>Nutrición 🥑</h2><p class="muted">Menú orientativo editable y registro de lo que realmente comes.</p>
+ <div class="card"><div class="row"><h3>Menú de la semana</h3><button class="secondary" onclick="newMenu()">↻ Nuevo menú</button></div><div id="weeklyMenu"></div><p class="small">Menú de ejemplo: ajusta cantidades y alimentos a tus necesidades. No es una prescripción nutricional.</p></div>
+ <div class="card"><h3>Registrar alimento</h3><div class="formgrid">
+ <div class="full"><label>Alimento / producto</label><input id="foodName" placeholder="Ej. Yogur natural"></div>
+ <div><label>Cantidad (g)</label><input id="foodGrams" type="number" placeholder="125"></div><div><label>Comida</label><select id="foodMeal"><option>Desayuno</option><option>Media mañana</option><option>Comida</option><option>Merienda</option><option>Cena</option></select></div>
+ <div><label>Kcal</label><input id="foodKcal" type="number" placeholder="0"></div><div><label>Proteína (g)</label><input id="foodProtein" type="number" step=".1" placeholder="0"></div>
+ <div><label>Hidratos (g)</label><input id="foodCarbs" type="number" step=".1" placeholder="0"></div><div><label>Grasas (g)</label><input id="foodFat" type="number" step=".1" placeholder="0"></div>
+ </div><button style="width:100%;margin-top:12px" onclick="addFood()">Añadir al diario</button></div>
+ <div class="card"><h3>Diario de hoy</h3><div id="foodHistory">Sin alimentos registrados hoy.</div></div>
+ <div class="card"><h3>Buscar alimentos / código de barras</h3><input id="foodSearch" placeholder="Busca un alimento o introduce un código"><p class="small">En esta primera versión puedes crear alimentos manualmente. La consulta automática de bases de datos y el escáner de cámara se integrarán en una fase posterior.</p></div>
+</section>
+<section id="health" class="screen">
+ <h2>Recuperación 🩹</h2><p class="muted">Registra síntomas y carga para observar tendencias; no sustituye una valoración profesional.</p>
+ <div class="card"><h3>Nueva molestia</h3><div class="formgrid">
+ <div><label>Fecha</label><input id="pDate" type="date"></div><div><label>Zona</label><select id="pZone"><option>Aquiles</option><option>Gemelo</option><option>Tobillo / pie</option><option>Rodilla</option><option>Cadera</option><option>Otra</option></select></div>
+ <div><label>Intensidad (0–10)</label><input id="pPain" type="number" min="0" max="10" value="0"></div><div><label>Momento</label><select id="pWhen"><option>En reposo</option><option>Al caminar</option><option>Al entrenar</option><option>Después de entrenar</option></select></div>
+ <div class="full"><label>Descripción / ejercicio relacionado</label><textarea id="pNotes" placeholder="Dónde duele, qué lo aumenta o alivia..."></textarea></div>
+ </div><button style="width:100%;margin-top:12px" onclick="addPain()">Guardar molestia</button></div>
+ <div class="card"><h3>Historial</h3><div id="painHistory">Sin registros.</div></div>
+</section>
+<section id="progress" class="screen">
+ <h2>Tu progreso 📈</h2><p class="muted">Tus datos y marcas, registrados por ti.</p>
+ <div class="card"><h3>Datos corporales</h3><div class="formgrid">
+ <div><label>Fecha</label><input id="bDate" type="date"></div><div><label>Peso (kg)</label><input id="bWeight" type="number" step=".1" placeholder="60"></div>
+ <div><label>Grasa corporal (%)</label><input id="bFat" type="number" step=".1" placeholder="32"></div><div><label>Cintura (cm)</label><input id="bWaist" type="number" step=".1"></div>
+ <div><label>Cadera (cm)</label><input id="bHip" type="number" step=".1"></div><div><label>Pasos de hoy</label><input id="bSteps" type="number" placeholder="10000"></div>
+ </div><button style="width:100%;margin-top:12px" onclick="addBody()">Guardar medidas</button></div>
+ <div class="card"><h3>Evolución del peso</h3><canvas id="weightChart" width="600" height="220"></canvas><div id="bodyHistory" class="small"></div></div>
+ <div class="card"><div class="row"><h3>Objetivos personales</h3><button class="secondary" onclick="addGoal()">＋ Añadir</button></div><div id="goals"></div></div>
+ <div class="card"><h3>Medallas FITDAY 🏅</h3><p class="small">Se desbloquean al registrar hitos. Cada logro conserva su fecha.</p><div id="medals" class="medals"></div></div>
+ <div class="card"><h3>Datos y privacidad</h3><p class="small">En esta versión inicial, los registros se guardan en este navegador de este dispositivo. Aún no hay PIN, nube ni sincronización con Apple Salud.</p><button class="secondary" onclick="exportData()">Exportar copia de seguridad</button> <button class="secondary" onclick="document.getElementById('importFile').click()">Importar copia</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+</section>
+</main>
+<nav>
+<button class="active" data-screen="home" onclick="show('home')"><span>⌂</span>Inicio</button>
+<button data-screen="gym" onclick="show('gym')"><span>🏋️</span>Gym</button>
+<button data-screen="food" onclick="show('food')"><span>🥗</span>Comida</button>
+<button data-screen="cardio" onclick="show('cardio')"><span>🏃</span>Cardio</button>
+<button data-screen="progress" onclick="show('progress')"><span>📈</span>Progreso</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='fitday_v1';
+const today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem(KEY)||'{"gym":[],"cardio":[],"food":[],"pain":[],"body":[],"goals":[],"medals":[],"checks":{},"menu":0}');
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render();};
+const val=id=>document.getElementById(id).value;
+const num=id=>Number(val(id)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2300)}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));window.scrollTo(0,0);render()}
+document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+['exDate','cDate','pDate','bDate'].forEach(id=>document.getElementById(id).value=today());
+const checks=['Entrenamiento o recuperación','Comidas planificadas','Agua suficiente','Suplementos (si corresponden)','Movilidad / descanso'];
+function renderHome(){
+ document.getElementById('stepsVal').textContent=(data.body.filter(x=>x.date===today()).slice(-1)[0]?.steps||0).toLocaleString('es-ES');
+ document.getElementById('stepsBar').style.width=Math.min(100,(data.body.filter(x=>x.date===today()).slice(-1)[0]?.steps||0)/10000*100)+'%';
+ document.getElementById('weightVal').textContent=data.body.length?(data.body[data.body.length-1].weight||'—'):'—';
+ document.getElementById('medalVal').textContent=data.medals.length+' 🏅';
+ let done=data.checks[today()]||[];
+ document.getElementById('checkCount').textContent=done.length+'/'+checks.length;
+ document.getElementById('checklist').innerHTML=checks.map((x,i)=>`<div class="listitem"><label style="margin:0;color:var(--ink)"><input type="checkbox" style="width:auto;margin-right:8px" ${done.includes(i)?'checked':''} onchange="toggleCheck(${i},this.checked)"> ${x}</label></div>`).join('');
+ document.getElementById('goalPreview').textContent=data.goals.find(g=>!g.done)?.name||'Añade tu primer objetivo en Progreso.';
+}
+function toggleCheck(i,on){let a=data.checks[today()]||[];data.checks[today()]=on?[...new Set([...a,i])]:a.filter(x=>x!==i);save()}
+function addGym(){if(!val('exName'))return toast('Escribe el nombre del ejercicio');data.gym.push({name:val('exName'),date:val('exDate'),set:num('exSet'),weight:num('exWeight'),reps:num('exReps'),notes:val('exNotes')});save();toast('Registro de gimnasio guardado 💪')}
+function addCardio(){data.cardio.push({type:val('cType'),date:val('cDate'),distance:num('cDistance'),time:num('cTime'),pace:val('cPace'),steps:num('cSteps'),notes:val('cNotes')});save();toast('Sesión guardada')}
+function addFood(){if(!val('foodName'))return toast('Escribe el alimento');data.food.push({name:val('foodName'),grams:num('foodGrams'),meal:val('foodMeal'),kcal:num('foodKcal'),protein:num('foodProtein'),carbs:num('foodCarbs'),fat:num('foodFat'),date:today()});save();toast('Alimento añadido')}
+function addPain(){data.pain.push({date:val('pDate'),zone:val('pZone'),pain:num('pPain'),when:val('pWhen'),notes:val('pNotes')});save();toast('Molestia registrada')}
+function addBody(){data.body.push({date:val('bDate'),weight:num('bWeight')||'',fat:num('bFat')||'',waist:num('bWaist')||'',hip:num('bHip')||'',steps:num('bSteps')||0});data.body.sort((a,b)=>a.date.localeCompare(b.date));save();toast('Medidas guardadas')}
+function addGoal(){let name=prompt('¿Qué objetivo quieres conseguir?');if(!name)return;let target=prompt('Meta o marca deseada (opcional):')||'';let date=prompt('Fecha objetivo (AAAA-MM-DD, opcional):')||'';data.goals.push({name,target,date,done:false});save()}
+function completeGoal(i){data.goals[i].done=true;data.goals[i].completed=today();unlock('goal_'+i,'Objetivo cumplido: '+data.goals[i].name,'🎯');save();toast('¡Objetivo conseguido! 🎉')}
+function unlock(id,title,emoji){if(!data.medals.some(m=>m.id===id)){data.medals.push({id,title,emoji,date:today()});toast('¡Nueva medalla desbloqueada! 🏅')}}
+function render(){
+ renderHome();
+ document.getElementById('gymHistory').innerHTML=data.gym.length?[...data.gym].reverse().map(x=>`<div class="listitem"><b>${esc(x.name)}</b> <span class="small">${esc(x.date)}</span><div>${x.weight} kg × ${x.reps} reps · Serie ${x.set}</div><div class="small">${esc(x.notes)}</div></div>`).join(''):'Todavía no hay registros.';
+ document.getElementById('cardioHistory').innerHTML=data.cardio.length?[...data.cardio].reverse().map(x=>`<div class="listitem"><b>${esc(x.type)}</b> <span class="small">${esc(x.date)}</span><div>${x.distance||'—'} km · ${x.time||'—'} min · ${esc(x.pace)}</div><div class="small">${esc(x.notes)}</div></div>`).join(''):'Todavía no hay sesiones.';
+ let foods=data.food.filter(x=>x.date===today());document.getElementById('foodHistory').innerHTML=foods.length?foods.map(x=>`<div class="listitem"><b>${esc(x.meal)} · ${esc(x.name)}</b><div class="small">${x.grams} g · ${x.kcal} kcal · P ${x.protein} g · HC ${x.carbs} g · G ${x.fat} g</div></div>`).join(''):'Sin alimentos registrados hoy.';
+ document.getElementById('painHistory').innerHTML=data.pain.length?[...data.pain].reverse().map(x=>`<div class="listitem"><b>${esc(x.zone)} · ${x.pain}/10</b><span class="small"> ${esc(x.date)} · ${esc(x.when)}</span><div class="small">${esc(x.notes)}</div></div>`).join(''):'Sin registros.';
+ document.getElementById('bodyHistory').textContent=data.body.map(x=>`${x.date}: ${x.weight||'—'} kg · ${x.fat||'—'}% grasa`).join(' | ')||'Aún no hay medidas.';
+ document.getElementById('goals').innerHTML=data.goals.length?data.goals.map((g,i)=>`<div class="listitem"><div class="row"><b>${esc(g.name)}</b>${g.done?'<span class="pill">Conseguido</span>':`<button class="secondary" onclick="completeGoal(${i})">Marcar logrado</button>`}</div><div class="small">${esc(g.target)} ${g.date?'· Fecha: '+esc(g.date):''} ${g.completed?'· Logrado: '+esc(g.completed):''}</div></div>`).join(''):'Aún no has añadido objetivos.';
+ let medalDefs=[['first_gym','Primera sesión de gym','💪',data.gym.length>0],['first_run','Primera carrera','🏃',data.cardio.some(x=>x.type==='Carrera')],['first_swim','Primera sesión de natación','🏊',data.cardio.some(x=>x.type==='Natación')],['steps7','7 días con 10.000 pasos','👟',false],['goal_any','Objetivo cumplido','🎯',data.goals.some(g=>g.done)],['consistency','7 días de constancia','🔥',false]];
+ if(data.gym.length)unlock('first_gym','Primera sesión de gym','💪');
+ if(data.cardio.some(x=>x.type==='Carrera'))unlock('first_run','Primera carrera','🏃');
+ if(data.cardio.some(x=>x.type==='Natación'))unlock('first_swim','Primera sesión de natación','🏊');
+ document.getElementById('medals').innerHTML=medalDefs.map(m=>{let got=data.medals.find(x=>x.id===m[0]);return `<div class="medal ${got?'':'lock'}"><div class="emoji">${m[2]}</div><b style="font-size:11px">${m[1]}</b><div class="small">${got?'Conseguida: '+got.date:'Por desbloquear'}</div></div>`}).join('');
+ drawChart();
+ let dayNames=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];let menus=[['Yogur, avena y fruta','Pollo con arroz y verduras','Tostada con queso fresco','Tortilla y ensalada'],['Tostadas con huevo','Pasta con atún y tomate','Fruta y yogur','Merluza con patata'],['Porridge con plátano','Ternera con cuscús','Batido y tostada','Wrap de pollo'],['Yogur con muesli','Lentejas con verduras','Queso fresco y fruta','Salmón con patata'],['Tortilla y pan','Arroz salteado con pavo','Yogur y nueces','Pizza casera'],['Tortitas de avena','Bowl de arroz y pollo','Fruta','Hamburguesa casera'],['Tostadas y yogur','Pasta al horno','Merienda a elegir','Pescado y verduras']];
+ document.getElementById('weeklyMenu').innerHTML=dayNames.map((d,i)=>`<div class="listitem"><b>${d}</b><div class="small">Desayuno: ${menus[(i+data.menu)%7][0]} · Comida: ${menus[(i+data.menu)%7][1]} · Merienda: ${menus[(i+data.menu)%7][2]} · Cena: ${menus[(i+data.menu)%7][3]}</div></div>`).join('');
+}
+function newMenu(){data.menu=(data.menu+1)%7;save();toast('Propuesta de menú cambiada')}
+function drawChart(){let c=document.getElementById('weightChart');if(!c)return;let ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);let a=data.body.filter(x=>x.weight!=='').slice(-12);if(!a.length){ctx.fillStyle='#7a857c';ctx.font='16px sans-serif';ctx.fillText('Registra tu peso para ver la gráfica',20,90);return}let vals=a.map(x=>Number(x.weight)),min=Math.min(...vals)-1,max=Math.max(...vals)+1;ctx.strokeStyle='#dfe9df';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(35,15);ctx.lineTo(35,190);ctx.lineTo(580,190);ctx.stroke();ctx.strokeStyle='#59745e';ctx.lineWidth=3;ctx.beginPath();a.forEach((x,i)=>{let px=45+i*(520/Math.max(1,a.length-1)),py=180-(vals[i]-min)/(max-min||1)*145;i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();a.forEach((x,i)=>{let px=45+i*(520/Math.max(1,a.length-1)),py=180-(vals[i]-min)/(max-min||1)*145;ctx.fillStyle='#59745e';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#7a857c';ctx.font='12px sans-serif';ctx.fillText(vals[0]+' kg',40,210);ctx.fillText(vals[vals.length-1]+' kg',500,210)}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitday-copia-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=JSON.parse(r.result);save();toast('Copia importada')}catch{toast('Archivo no válido')}};r.readAsText(f)}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
